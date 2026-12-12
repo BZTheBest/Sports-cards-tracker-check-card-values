@@ -6,15 +6,15 @@ const countryNames = {
   AU: "Australia"
 };
 const starterCards = [
-  { id: "wemby", name: "Victor Wembanyama", set: "2023 Prizm Silver · #136 · PSA 10", sport: "Basketball", value: 348, change: 12.4, status: "collection", signal: "high", sales: { US: [302, 318, 325, 331, 340, 348], CA: [315, 322, 337] }, listing: { price: 329, type: "Buy it now", source: "eBay" }, art: 1 },
-  { id: "mahomes", name: "Patrick Mahomes II", set: "2017 Donruss Optic Holo · PSA 9", sport: "Football", value: 685, change: 6.8, status: "collection", signal: "", sales: { US: [640, 652, 671, 685], CA: [630, 651, 670] }, listing: { price: 619, type: "Auction", source: "eBay" }, art: 2 },
-  { id: "ohtani", name: "Shohei Ohtani", set: "2018 Topps Update US1 · PSA 10", sport: "Baseball", value: 425, change: -3.2, status: "watchlist", signal: "low", sales: { US: [461, 449, 438, 425], GB: [430, 444, 455] }, listing: { price: 399, type: "Buy it now", source: "Fanatics" }, art: 3 },
-  { id: "messi", name: "Lionel Messi", set: "2004 Mega Cracks #71 · PSA 7", sport: "Soccer", value: 1850, change: 4.1, status: "watchlist", signal: "", sales: { US: [1760, 1800, 1830, 1850], GB: [1690, 1720, 1755, 1800] }, listing: { price: 1725, type: "Auction", source: "eBay" }, art: 4 },
-  { id: "jordan", name: "Michael Jordan", set: "1986 Fleer #57 · BGS 8.5", sport: "Basketball", value: 2380, change: 1.7, status: "collection", signal: "", sales: { US: [2290, 2320, 2350, 2380], CA: [2250, 2340, 2400] }, listing: { price: 2299, type: "Buy it now", source: "eBay" }, art: 5 },
-  { id: "judge", name: "Aaron Judge", set: "2017 Topps Chrome Update · PSA 10", sport: "Baseball", value: 145, change: -1.4, status: "watchlist", signal: "", sales: { US: [142, 145, 148, 153], AU: [149, 152, 160] }, listing: { price: 129, type: "Auction", source: "Fanatics" }, art: 6 },
-  { id: "curry", name: "Stephen Curry", set: "2009 Topps #321 · PSA 9", sport: "Basketball", value: 395, change: 2.2, status: "collection", signal: "", sales: { US: [371, 380, 389, 395], CA: [366, 385, 400] }, listing: { price: 375, type: "Buy it now", source: "eBay" }, art: 1 },
-  { id: "caleb", name: "Caleb Williams", set: "2024 Prizm Silver · #339 · PSA 10", sport: "Football", value: 210, change: 8.5, status: "watchlist", signal: "", sales: { US: [175, 188, 198, 210], GB: [168, 189, 201] }, listing: { price: 189, type: "Auction", source: "eBay" }, art: 2 },
-  { id: "ronaldo", name: "Cristiano Ronaldo", set: "2002 Panini Sports Mega Craques · PSA 8", sport: "Soccer", value: 920, change: -2.1, status: "collection", signal: "", sales: { US: [901, 915, 920], GB: [885, 899, 915, 920] }, listing: { price: 879, type: "Buy it now", source: "Fanatics" }, art: 4 }
+  { id: "wemby", name: "Victor Wembanyama", set: "2023 Prizm Silver · #136 · PSA 10", sport: "Basketball", value: 348, change: 12.4, status: "collection", art: 1 },
+  { id: "mahomes", name: "Patrick Mahomes II", set: "2017 Donruss Optic Holo · PSA 9", sport: "Football", value: 685, change: 6.8, status: "collection", art: 2 },
+  { id: "ohtani", name: "Shohei Ohtani", set: "2018 Topps Update US1 · PSA 10", sport: "Baseball", value: 425, change: -3.2, status: "watchlist", art: 3 },
+  { id: "messi", name: "Lionel Messi", set: "2004 Mega Cracks #71 · PSA 7", sport: "Soccer", value: 1850, change: 4.1, status: "watchlist", art: 4 },
+  { id: "jordan", name: "Michael Jordan", set: "1986 Fleer #57 · BGS 8.5", sport: "Basketball", value: 2380, change: 1.7, status: "collection", art: 5 },
+  { id: "judge", name: "Aaron Judge", set: "2017 Topps Chrome Update · PSA 10", sport: "Baseball", value: 145, change: -1.4, status: "watchlist", art: 6 },
+  { id: "curry", name: "Stephen Curry", set: "2009 Topps #321 · PSA 9", sport: "Basketball", value: 395, change: 2.2, status: "collection", art: 1 },
+  { id: "caleb", name: "Caleb Williams", set: "2024 Prizm Silver · #339 · PSA 10", sport: "Football", value: 210, change: 8.5, status: "watchlist", art: 2 },
+  { id: "ronaldo", name: "Cristiano Ronaldo", set: "2002 Panini Sports Mega Craques · PSA 8", sport: "Soccer", value: 920, change: -2.1, status: "collection", art: 4 }
 ];
 
 const starterSets = [
@@ -45,12 +45,13 @@ function loadState() {
       ...saved,
       country: saved.country || "US",
       dealThreshold: Number(saved.dealThreshold) || 10,
+      alerts: Array.isArray(saved.alerts) ? saved.alerts.map(alert => ({ ...alert, verified: alert.verified === true })) : [],
       cards: saved.cards.map(card => ({ ...card, sales: normalizeSales(card.sales) }))
     };
   } catch (error) {
     console.warn("Could not load saved collection.", error);
   }
-  return { cards: starterCards.map(card => ({ ...card, sales: normalizeSales(card.sales) })), country: "US", alerts: [], dealThreshold: 10 };
+  return { cards: starterCards.map(card => ({ ...card, sales: {}, signal: "", listing: null })), country: "US", alerts: [], dealThreshold: 10 };
 }
 
 const state = loadState();
@@ -60,19 +61,17 @@ let currentSport = "All sports";
 let currentView = "overview";
 let sortDescending = true;
 let scanImageUrl = "";
-let currentSaleCardId = null;
 
 const $ = selector => document.querySelector(selector);
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
 const currency = value => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
 const regionName = () => countryNames[state.country] || state.country;
-const localDateString = (date = new Date()) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const relevantSales = card => (card.sales?.[state.country] || []).filter(sale => {
   const soldAt = Date.parse(`${sale.date}T12:00:00`);
-  return Number.isFinite(soldAt) && soldAt <= Date.now() && soldAt >= Date.now() - 365 * 86400000 && Number(sale.price) > 0;
+  return sale.verified === true && Number.isFinite(soldAt) && soldAt <= Date.now() && soldAt >= Date.now() - 365 * 86400000 && Number(sale.price) > 0;
 });
 const qualifies = card => relevantSales(card).length >= 3;
-const listingMatches = card => card.listing && Number(card.listing.price) <= Number(card.value) * (1 - state.dealThreshold / 100);
+const listingMatches = card => card.listing?.verified === true && Number(card.listing.price) <= Number(card.value) * (1 - state.dealThreshold / 100);
 
 function persist() {
   try {
@@ -88,7 +87,7 @@ function updateCounts() {
   const watching = state.cards.filter(card => card.status === "watchlist");
   $("#collection-count").textContent = owned.length;
   $("#watchlist-count").textContent = watching.length;
-  $("#alert-count").textContent = state.alerts.length;
+  $("#alert-count").textContent = state.alerts.filter(alert => alert.verified === true).length;
   $("#tracking-count").textContent = state.cards.length;
   $("#owned-count").textContent = `${owned.length} owned`;
   $("#watch-count").textContent = `${watching.length} watched`;
@@ -114,17 +113,20 @@ function cardMarkup(card, index) {
   const changeClass = Number(card.change) >= 0 ? "change-up" : "change-down";
   const changePrefix = Number(card.change) >= 0 ? "+" : "";
   const tag = signal === "high" ? '<span class="card-ribbon ribbon-high">↗ 52-WEEK HIGH</span>' : signal === "low" ? '<span class="card-ribbon ribbon-low">↘ 52-WEEK LOW</span>' : !qualifies(card) ? '<span class="card-ribbon ribbon-new">BUILDING HISTORY</span>' : "";
-  const statusText = card.status === "collection" ? "In collection" : "Want-it list";
   const dealMet = listingMatches(card);
-  const saleText = sales >= 3 ? `${sales} local sales` : `${sales}/3 local sales`;
+  const saleText = sales ? `${sales} verified sales · History` : "No verified sales · History";
+  const liveListing = card.listing?.verified === true ? card.listing : null;
   return `<article class="card-tile" data-card-id="${escapeHTML(card.id)}">
-    <div class="card-art art-${((Number(card.art) + index) % 6) + 1}">${tag}<button class="card-menu" data-action="record-sale" data-id="${escapeHTML(card.id)}" aria-label="Record a sale for ${escapeHTML(card.name)}">＋</button><span class="art-initial">${escapeHTML(card.name.split(/\s+/).map(part => part[0]).slice(0, 2).join(""))}</span></div>
+    <div class="card-art art-${((Number(card.art) + index) % 6) + 1}">${tag}<span class="art-initial">${escapeHTML(card.name.split(/\s+/).map(part => part[0]).slice(0, 2).join(""))}</span></div>
     <div class="card-details"><div class="card-sport">${escapeHTML(card.sport)}</div><h3 title="${escapeHTML(card.name)}">${escapeHTML(card.name)}</h3><div class="card-set">${escapeHTML(card.set)}</div>
       <div class="card-value-row"><div><div class="value-label">Market value</div><div class="card-value">${currency(card.value)}</div></div><div style="text-align:right"><div class="value-label">30-day</div><span class="value-change ${changeClass}">${changePrefix}${Number(card.change || 0).toFixed(1)}%</span></div>
       <svg class="sparkline ${Number(card.change) < 0 ? "down" : ""}" viewBox="0 0 66 24" aria-label="Sample price trend"><polyline points="${Number(card.change) < 0 ? "1,5 12,8 22,7 33,14 44,12 55,18 65,20" : "1,20 12,15 22,17 33,10 44,13 55,5 65,7"}"/></svg></div>
     </div>
-    <div class="card-meter"></div><div class="card-meta"><span class="sales-meta"><span class="mini-check">${qualifies(card) ? "✓" : "○"}</span>${saleText}</span><button class="track-pill" data-action="toggle-status" data-id="${escapeHTML(card.id)}" aria-label="Move ${escapeHTML(card.name)} between collection and watchlist">${statusText} ↔</button></div>
-    <div class="marketplace-row"><span>${escapeHTML(card.listing?.source || "No listing")} · ${escapeHTML(card.listing?.type || "—")}</span><strong>${card.listing ? currency(card.listing.price) : "—"} ${dealMet ? '<span class="buy-tag">DEAL</span>' : ""}</strong><button class="record-sale-button" data-action="record-sale" data-id="${escapeHTML(card.id)}">+ Sale</button></div>
+    <div class="card-meter"></div><div class="card-meta">
+      <button class="sales-history-button" data-action="show-sales" data-id="${escapeHTML(card.id)}" aria-label="View recorded sales for ${escapeHTML(card.name)}"><span class="sales-check">${qualifies(card) ? "✓" : "○"}</span>${saleText}</button>
+      <div class="card-list-controls"><label class="sr-only" for="list-${escapeHTML(card.id)}">Track ${escapeHTML(card.name)} in</label><select class="placement-select" id="list-${escapeHTML(card.id)}" data-action="set-status" data-id="${escapeHTML(card.id)}"><option value="collection" ${card.status === "collection" ? "selected" : ""}>Collection</option><option value="watchlist" ${card.status === "watchlist" ? "selected" : ""}>Watchlist</option></select><button class="remove-card-button" data-action="remove-card" data-id="${escapeHTML(card.id)}" aria-label="Remove ${escapeHTML(card.name)} from tracker" title="Remove from tracker">×</button></div>
+    </div>
+    <div class="marketplace-row"><span>${liveListing ? `${escapeHTML(liveListing.source)} · ${escapeHTML(liveListing.type)}` : "No live listing feed"}</span><strong>${liveListing ? currency(liveListing.price) : "—"} ${dealMet ? '<span class="buy-tag">DEAL</span>' : ""}</strong></div>
   </article>`;
 }
 
@@ -156,17 +158,42 @@ function renderCards() {
 }
 
 function renderAlerts() {
-  const defaults = [
-    { type: "high", title: "Victor Wembanyama · 52-week high", detail: "2023 Prizm Silver · 6 sample US sales", price: "$348", time: "Today · sample alert" },
-    { type: "low", title: "Shohei Ohtani · 52-week low", detail: "2018 Topps Update · watchlist buying signal", price: "$425", time: "Yesterday · sample alert" },
-    { type: "info", title: "2025 Topps Chrome Basketball", detail: "New set release added to your set watch", price: "Dec 18", time: "This week · sample alert" }
-  ];
-  const alerts = [...state.alerts.map(item => ({ ...item, time: "Just now" })), ...defaults].slice(0, 4);
-  $("#recent-alerts").innerHTML = alerts.map(alert => `<div class="alert-item"><span class="alert-icon ${escapeHTML(alert.type)}">${alert.type === "low" ? "↘" : alert.type === "high" ? "↗" : "✳"}</span><div class="alert-copy"><strong>${escapeHTML(alert.title)}</strong><small>${escapeHTML(alert.detail)} · ${escapeHTML(alert.time)}</small></div><span class="alert-price">${escapeHTML(alert.price)}</span></div>`).join("");
+  const alerts = state.alerts.filter(alert => alert.verified === true).slice(0, 4);
+  $("#recent-alerts").innerHTML = alerts.length ? alerts.map(alert => `<div class="alert-item"><span class="alert-icon ${escapeHTML(alert.type)}">${alert.type === "low" ? "↘" : "↗"}</span><div class="alert-copy"><strong>${escapeHTML(alert.title)}</strong><small>${escapeHTML(alert.detail)} · ${escapeHTML(alert.time || "Just now")}</small></div><span class="alert-price">${escapeHTML(alert.price)}</span></div>`).join("") : '<p class="alert-empty">Verified sale feeds are not connected yet. Alerts will appear here when trusted marketplace data is available.</p>';
 }
 
 function renderSets() {
   $("#sets-list").innerHTML = starterSets.map(set => `<div class="set-item"><div class="set-art">${escapeHTML(set.mark)}</div><div class="set-info"><strong>${escapeHTML(set.title)}</strong><small>${escapeHTML(set.note)}</small></div><span class="set-release">${escapeHTML(set.date)}</span></div>`).join("");
+}
+
+function openSalesHistory(card) {
+  const sales = card.sales?.[state.country] || [];
+  const recentSales = new Set(relevantSales(card).map(sale => `${sale.date}|${sale.price}|${sale.source}`));
+  const sortedSales = [...sales].filter(sale => sale && Number(sale.price) > 0).sort((a, b) => Date.parse(`${b.date}T12:00:00`) - Date.parse(`${a.date}T12:00:00`));
+  $("#sales-history-title").textContent = "Recorded sales";
+  $("#sales-history-card").textContent = `${card.name} · ${card.set}`;
+  $("#history-region").textContent = regionName().toUpperCase();
+  const verifiedCount = relevantSales(card).length;
+  $("#sales-history-summary").textContent = `${verifiedCount} verified sales from ${regionName()} in the last 52 weeks.${sortedSales.length > verifiedCount ? ` ${sortedSales.length - verifiedCount} older or unverified records are excluded from alerts.` : ""}`;
+  $("#sales-history-list").innerHTML = sortedSales.length ? sortedSales.map(sale => {
+    const key = `${sale.date}|${sale.price}|${sale.source}`;
+    const isVerified = sale.verified === true;
+    const isRecent = isVerified && recentSales.has(key);
+    const date = new Date(`${sale.date}T12:00:00`);
+    const formattedDate = Number.isNaN(date.getTime()) ? "Unknown date" : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    const ageLabel = !isVerified ? "Unverified" : isRecent ? "In 52 weeks" : "Older than 52 weeks";
+    return `<article class="history-row"><div><strong>${currency(sale.price)}</strong><small>${escapeHTML(formattedDate)} · ${escapeHTML(sale.source || "Unspecified source")}</small></div><span class="history-age ${isRecent ? "in-range" : ""}">${ageLabel}</span></article>`;
+  }).join("") : '<p class="history-empty">No sales recorded for this card in your selected region yet. Record a completed sale to start its history.</p>';
+  $("#sales-history-modal").classList.remove("hidden");
+}
+
+function updateCardStatus(card, status) {
+  if (!["collection", "watchlist"].includes(status) || card.status === status) return;
+  card.status = status;
+  card.signal = "";
+  persist();
+  render();
+  toast(`${card.name} moved to your ${status === "collection" ? "collection" : "want-it watchlist"}.`);
 }
 
 function render() {
@@ -184,17 +211,6 @@ function toast(message) {
   window.setTimeout(() => item.remove(), 3600);
 }
 
-function addAlert(card, type, value) {
-  const title = `${card.name} · 52-week ${type === "high" ? "high" : "low"}`;
-  const alert = { type, title, detail: `${card.set} · ${type === "low" ? "watchlist buying signal" : "collection value alert"}`, price: currency(value) };
-  state.alerts.unshift(alert);
-  persist();
-  render();
-  const message = type === "low" ? `${card.name} is at a 52-week low (${currency(value)}).` : `${card.name} reached a 52-week high (${currency(value)}).`;
-  toast(message);
-  if ("Notification" in window && Notification.permission === "granted") new Notification("Cardinal price alert", { body: message });
-}
-
 function openModal({ scan = false } = {}) {
   $("#card-form").reset();
   $("#card-modal").classList.remove("hidden");
@@ -205,24 +221,6 @@ function openModal({ scan = false } = {}) {
 
 function closeModal() {
   $("#card-modal").classList.add("hidden");
-}
-
-function openSaleModal(card) {
-  currentSaleCardId = card.id;
-  $("#sale-form").reset();
-  $("#sale-card-name").textContent = `${card.name} · ${card.set}`;
-  $("#sale-region").value = regionName();
-  const dateInput = $("#sale-form").elements.namedItem("date");
-  dateInput.value = localDateString();
-  dateInput.max = localDateString();
-  dateInput.min = localDateString(new Date(Date.now() - 365 * 86400000));
-  $("#sale-modal").classList.remove("hidden");
-  $("#sale-form").elements.namedItem("price").focus();
-}
-
-function closeSaleModal() {
-  $("#sale-modal").classList.add("hidden");
-  currentSaleCardId = null;
 }
 
 function setView(view) {
@@ -293,15 +291,22 @@ document.addEventListener("click", event => {
   if (!button) return;
   const card = state.cards.find(item => item.id === button.dataset.id);
   if (!card) return;
-  if (button.dataset.action === "record-sale") {
-    openSaleModal(card);
-  } else if (button.dataset.action === "toggle-status") {
-    card.status = card.status === "collection" ? "watchlist" : "collection";
-    card.signal = "";
+  if (button.dataset.action === "show-sales") {
+    openSalesHistory(card);
+  } else if (button.dataset.action === "remove-card") {
+    if (!window.confirm(`Remove ${card.name} from your tracker? This also removes its recorded sales.`)) return;
+    state.cards = state.cards.filter(item => item.id !== card.id);
+    state.alerts = state.alerts.filter(alert => alert.cardId !== card.id && !alert.title.startsWith(`${card.name} ·`));
     persist();
     render();
-    toast(`${card.name} moved to your ${card.status === "collection" ? "collection" : "want-it watchlist"}.`);
+    toast(`${card.name} removed from your tracker.`);
   }
+});
+document.addEventListener("change", event => {
+  const select = event.target.closest("[data-action='set-status']");
+  if (!select) return;
+  const card = state.cards.find(item => item.id === select.dataset.id);
+  if (card) updateCardStatus(card, select.value);
 });
 $("#card-form").addEventListener("submit", event => {
   event.preventDefault();
@@ -336,47 +341,7 @@ $("#card-form").addEventListener("submit", event => {
   $("#camera-input").value = "";
   $("#scan-preview").classList.add("hidden");
 });
-$("#sale-form").addEventListener("submit", event => {
-  event.preventDefault();
-  const card = state.cards.find(item => item.id === currentSaleCardId);
-  if (!card) {
-    toast("That card could not be found. Close this form and try again.");
-    closeSaleModal();
-    return;
-  }
-  const form = new FormData(event.currentTarget);
-  const price = Number(form.get("price"));
-  const date = String(form.get("date"));
-  const soldAt = Date.parse(`${date}T12:00:00`);
-  const today = localDateString();
-  const earliestDate = localDateString(new Date(Date.now() - 365 * 86400000));
-  if (!Number.isFinite(price) || price <= 0 || !Number.isFinite(soldAt) || date > today || date < earliestDate) {
-    toast("Enter a valid sale price and a sale date within the last 52 weeks.");
-    return;
-  }
-  const previousSales = relevantSales(card);
-  const previousHigh = Math.max(...previousSales.map(sale => Number(sale.price)), 0);
-  const previousLow = previousSales.length ? Math.min(...previousSales.map(sale => Number(sale.price))) : Infinity;
-  const previousValue = Number(card.value) || price;
-  card.sales ||= {};
-  card.sales[state.country] ||= [];
-  card.sales[state.country].push({ price, date, source: String(form.get("source")) });
-  card.value = price;
-  card.change = previousValue ? ((price - previousValue) / previousValue) * 100 : 0;
-  const sales = relevantSales(card);
-  let signalType = "";
-  if (sales.length >= 3 && card.status === "collection" && price > previousHigh) signalType = "high";
-  if (sales.length >= 3 && card.status === "watchlist" && price < previousLow) signalType = "low";
-  card.signal = sales.length < 3 ? "" : card.status === "collection" && price >= Math.max(...sales.map(sale => Number(sale.price))) ? "high" : card.status === "watchlist" && price <= Math.min(...sales.map(sale => Number(sale.price))) ? "low" : "";
-  closeSaleModal();
-  if (signalType) addAlert(card, signalType, price);
-  else {
-    persist();
-    render();
-    toast(sales.length < 3 ? `Sale saved. ${3 - sales.length} more comparable sale${3 - sales.length === 2 ? "s" : ""} needed for alerts.` : "Sale saved to the 52-week price history.");
-  }
-});
-document.querySelectorAll("[data-close-sale]").forEach(button => button.addEventListener("click", closeSaleModal));
+document.querySelectorAll("[data-close-history]").forEach(button => button.addEventListener("click", () => $("#sales-history-modal").classList.add("hidden")));
 $("#camera-input").addEventListener("change", event => {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -402,13 +367,13 @@ $("#notification-button").addEventListener("click", async () => {
     return;
   }
   const permission = await Notification.requestPermission();
-  toast(permission === "granted" ? "Browser notifications enabled for price alerts." : "Notifications are off. You can enable them in browser settings.");
+  toast(permission === "granted" ? "Notifications enabled. Price alerts will start when verified sales feeds are connected." : "Notifications are off. You can enable them in browser settings.");
 });
 $("#card-modal").addEventListener("click", event => {
   if (event.target === $("#card-modal")) closeModal();
 });
-$("#sale-modal").addEventListener("click", event => {
-  if (event.target === $("#sale-modal")) closeSaleModal();
+$("#sales-history-modal").addEventListener("click", event => {
+  if (event.target === $("#sales-history-modal")) $("#sales-history-modal").classList.add("hidden");
 });
 document.addEventListener("keydown", event => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -417,7 +382,7 @@ document.addEventListener("keydown", event => {
   }
   if (event.key === "Escape") {
     closeModal();
-    closeSaleModal();
+    $("#sales-history-modal").classList.add("hidden");
   }
 });
 

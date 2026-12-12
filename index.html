@@ -50,7 +50,7 @@
         <header class="topbar">
           <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Overview</strong></div>
           <div class="topbar-actions">
-            <div class="market-status"><span class="live-dot"></span><span>Market data <strong>demo</strong></span></div>
+            <div class="market-status"><span class="live-dot"></span><span>Sales feeds <strong>not connected</strong></span></div>
             <button class="icon-button notification-button" id="notification-button" aria-label="Enable browser notifications" title="Enable browser notifications">♧<span class="notification-dot"></span></button>
             <button class="button button-dark top-add" id="top-add"><span>＋</span> Add a card</button>
           </div>
@@ -103,7 +103,7 @@
                 <p class="section-description" id="cards-description">Your collection and watchlist, all in one place.</p>
               </div>
               <div class="heading-actions">
-                <label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search cards..." aria-label="Search cards" /><kbd>⌘ K</kbd></label>
+                <label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search my cards..." aria-label="Search my cards" /><kbd>⌘ K</kbd></label>
                 <button class="filter-button" id="sort-button" title="Sort by value">⇅ <span>Value</span><span class="chevron">⌄</span></button>
               </div>
             </div>
@@ -156,18 +156,14 @@
         <div class="modal-actions"><button type="button" class="button button-outline" data-close-modal>Cancel</button><button type="submit" class="button button-dark">Add to tracker <span>→</span></button></div>
       </form>
     </div>
-    <div class="modal-backdrop hidden" id="sale-modal" role="dialog" aria-modal="true" aria-labelledby="sale-modal-title">
-      <form class="modal-card" id="sale-form">
-        <div class="modal-header"><div><div class="eyebrow section-eyebrow">UPDATE PRICE HISTORY</div><h2 id="sale-modal-title">Record a sale</h2><p id="sale-card-name">Add a verified comparable sale for this card.</p></div><button type="button" class="modal-close" data-close-sale aria-label="Close">×</button></div>
-        <div class="form-grid">
-          <label class="form-field">Sale price<input name="price" type="number" min="0.01" step="0.01" required placeholder="0.00" /></label>
-          <label class="form-field">Sale date<input name="date" type="date" required /></label>
-          <label class="form-field">Sale source<select name="source"><option>eBay</option><option>Fanatics</option><option>Other verified sale</option></select></label>
-          <label class="form-field">Sales region<input id="sale-region" disabled value="United States" /></label>
-        </div>
-        <div class="modal-note"><span>ⓘ</span><span>Only actual completed sales should be recorded. High/low alerts need 3 comparable sales from your selected region within 52 weeks.</span></div>
-        <div class="modal-actions"><button type="button" class="button button-outline" data-close-sale>Cancel</button><button type="submit" class="button button-dark">Record sale <span>→</span></button></div>
-      </form>
+    <div class="modal-backdrop hidden" id="sales-history-modal" role="dialog" aria-modal="true" aria-labelledby="sales-history-title">
+      <section class="modal-card history-card">
+        <div class="modal-header"><div><div class="eyebrow section-eyebrow">PRICE HISTORY · <span id="history-region">UNITED STATES</span></div><h2 id="sales-history-title">Recorded sales</h2><p id="sales-history-card"></p></div><button type="button" class="modal-close" data-close-history aria-label="Close">×</button></div>
+        <p class="history-summary" id="sales-history-summary"></p>
+        <div class="history-list" id="sales-history-list"></div>
+        <div class="modal-note"><span>ⓘ</span><span>Sales shown here were recorded in this tracker. Sample feed entries are illustrative and are not verified marketplace transactions.</span></div>
+        <div class="modal-actions"><button type="button" class="button button-outline" data-close-history>Close</button></div>
+      </section>
     </div>
     <input class="hidden" type="file" id="camera-input" accept="image/*" capture="environment" />
     <div class="toast-region" id="toast-region" aria-live="polite"></div>
