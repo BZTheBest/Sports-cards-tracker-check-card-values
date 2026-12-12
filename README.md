@@ -12,6 +12,22 @@ python3 -m http.server 8000
 
 Then open `http://localhost:8000`. The app stores your collection and preferences in this browser's local storage.
 
+## Run with Docker
+
+Build the image from this folder:
+
+```sh
+docker build -t cardinal .
+```
+
+Start the app:
+
+```sh
+docker run --rm -p 8000:80 --name cardinal cardinal
+```
+
+Then open `http://localhost:8000`.
+
 ## Prototype features
 
 - Add cards to your collection or your want-it watchlist.
