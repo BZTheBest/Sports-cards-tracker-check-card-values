@@ -107,6 +107,7 @@ h2 { color: #203126; margin: 6px 0 0; font: 700 18px Manrope, sans-serif; letter
 .search-box input::placeholder { color: #a0a9a2; }
 kbd { font: 9px "DM Sans", sans-serif; color: #a1aaa2; border: 1px solid #eceeeb; border-radius: 3px; padding: 2px 4px; white-space: nowrap; }
 .filter-button { height: 34px; display: flex; align-items: center; gap: 7px; color: #69756c; border: 1px solid var(--line); border-radius: 5px; background: white; padding: 0 9px; font-size: 10px; }
+.filter-button:disabled { opacity: .55; cursor: not-allowed; }
 .chevron { color: #a0a9a2; }
 .filter-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
 .filter-tools { display: flex; align-items: center; gap: 14px; }
@@ -137,6 +138,7 @@ kbd { font: 9px "DM Sans", sans-serif; color: #a1aaa2; border: 1px solid #eceeeb
 .card-value-row { display: flex; justify-content: space-between; align-items: flex-end; margin: 12px 0 7px; }
 .value-label { font-size: 8px; color: #9aa39b; margin-bottom: 3px; }
 .card-value { font: 700 17px Manrope,sans-serif; letter-spacing: -.55px; color: #263a2c; }
+.card-value.unavailable-value { font-size: 11px; color: #929b94; letter-spacing: 0; }
 .value-change { font-size: 9px; font-weight: 700; }.change-up { color: #4e875d; }.change-down { color: #b5854a; }
 .sparkline { width: 66px; height: 24px; }
 .sparkline polyline { fill: none; stroke: #77a17d; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }

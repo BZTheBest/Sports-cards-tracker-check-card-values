@@ -33,13 +33,14 @@ Then open `http://localhost:8000`.
 - Add cards to your collection or your want-it watchlist.
 - Clearly move a tracked card between Collection and Watchlist, or remove it from the tracker.
 - Use **Scan a card** to take or choose a card photo, then enter its details manually.
-- Inspect recorded sale history by country; sales are not manually entered and must come from a verified marketplace feed to count toward alerts.
+- Inspect recorded sale history by country; unverified and sample records are excluded from pricing and alerts.
 - See a 52-week high alert for a collection card or a 52-week low buying signal for a watchlist card after at least three recent sales in the selected country.
 - Enable browser notifications for alerts while the app is open.
-- Filter by sport, search and sort cards, and set a preferred listing discount threshold.
+- Filter by sport and search tracked cards. Search is not connected to a global card catalog.
+- Set a preferred listing discount threshold for a future verified listings feed.
 
 ## Data limitations
 
-This is a front-end prototype. Card estimates and new set releases shown on first launch are sample data. It does not yet connect to eBay, Fanatics, or other marketplaces, scan card details with OCR, or send background push notifications. Historical sales from older versions of the prototype are marked unverified and excluded from alerts.
+This is a front-end prototype. The starter cards and new set releases shown on first launch are sample content; card prices and 30-day changes are intentionally blank rather than estimated. Adding a card does not provide a catalog lookup, scan recognition, or price.
 
-Live pricing and listing alerts require authorized marketplace data access and a backend to ingest, normalize, and monitor comparable sales and active listings. Background notifications also require a push-notification service.
+It does not yet connect to eBay, Fanatics, SportscardsPro, CollX, Collectr, Sports Card Investor / Market Movers, or other marketplaces. Live comps, a broad searchable catalog, sales history, and listing alerts require authorized provider access and a backend to ingest and normalize card identity, grade/condition, country, date, and source. Background notifications also require a push-notification service.
